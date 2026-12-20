@@ -3358,3 +3358,228 @@ html.js-snap:has(body.da-page) {
 @media (max-width: 1340px) {
   .td-info .da-eyebrow { letter-spacing: 2px; }
 }
+
+
+/* =========================================================
+   視覺設計頁：活動回顧相簿
+   ========================================================= */
+
+/* 說明牌右上角翹出來的一張小票 */
+.da-placard { position: relative; }
+
+/* 郵票：外面一圈藍色（視覺設計頁的主色）、四邊打齒孔；裡面奶油色的票面，大大寫著「活動照片」
+   可以用滑鼠拖著移動（digital-art.js 第 8b 段），點一下打開相簿 */
+.vd-recap-btn {
+  --hole: 3.2px;               /* 齒孔大小 */
+  --gap: 9px;                  /* 齒孔間距 */
+  position: absolute;
+  right: -26px;                /* 貼在說明牌右下角（按鈕列旁邊的空位），不擋到標準字和文字 */
+  bottom: -54px;
+  z-index: 3;
+  display: block;
+  padding: 8px;
+  border: none;
+  background: var(--vd-stamp, #3E6A8E);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  rotate: var(--rot, 6deg);
+  translate: var(--dx, 0px) var(--dy, 0px);   /* 拖過去的位置 */
+  /* 齒孔：上下左右四個邊各打一排半圓小洞（四層疊起來取交集） */
+  -webkit-mask:
+    radial-gradient(circle var(--hole) at 50% 0, #0000 95%, #000) 50% 0 / var(--gap) 100% repeat-x,
+    radial-gradient(circle var(--hole) at 50% 100%, #0000 95%, #000) 50% 100% / var(--gap) 100% repeat-x,
+    radial-gradient(circle var(--hole) at 0 50%, #0000 95%, #000) 0 50% / 100% var(--gap) repeat-y,
+    radial-gradient(circle var(--hole) at 100% 50%, #0000 95%, #000) 100% 50% / 100% var(--gap) repeat-y;
+  -webkit-mask-composite: source-in;
+          mask:
+    radial-gradient(circle var(--hole) at 50% 0, #0000 95%, #000) 50% 0 / var(--gap) 100% repeat-x,
+    radial-gradient(circle var(--hole) at 50% 100%, #0000 95%, #000) 50% 100% / var(--gap) 100% repeat-x,
+    radial-gradient(circle var(--hole) at 0 50%, #0000 95%, #000) 0 50% / 100% var(--gap) repeat-y,
+    radial-gradient(circle var(--hole) at 100% 50%, #0000 95%, #000) 100% 50% / 100% var(--gap) repeat-y;
+          mask-composite: intersect;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.3));
+  transition: rotate 0.2s ease, scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.vd-recap-btn:hover {
+  rotate: 0deg;
+  scale: 1.05;
+}
+
+.vd-recap-btn.is-grabbed {
+  cursor: grabbing;
+  scale: 1.1;
+}
+
+.vd-recap-btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* 票面 */
+.vd-stamp {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 104px;
+  padding: 8px;
+  background: var(--cream);
+  box-shadow: inset 0 0 0 3px var(--cream), inset 0 0 0 4.5px var(--vd-stamp, #3E6A8E);
+  color: var(--vd-stamp, #3E6A8E);
+}
+
+/* 大大的「活動照片」：第一行藍、第二行紅，跟頁面標題一樣 */
+.vd-stamp-big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--da-title);
+  font-size: 16px;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.vd-stamp-big span + span {
+  color: var(--red);
+}
+
+/* 相簿視窗 */
+.vd-recap {
+  position: fixed;
+  inset: 0;
+  z-index: 520;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px 18px;
+  background: rgba(30, 20, 14, 0.9);
+  animation: da-fade 0.25s ease;
+}
+
+.vd-recap[hidden] { display: none; }
+
+.vd-recap-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.vd-recap-photo {
+  margin: 0;
+  height: 100%;
+  max-height: calc(100svh - 210px);
+  display: flex;
+  align-items: center;
+}
+
+.vd-recap-photo img {
+  display: block;
+  max-width: min(78vw, 620px);
+  max-height: calc(100svh - 210px);
+  border: 10px solid var(--cream);
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px var(--gold), 0 14px 0 rgba(0, 0, 0, 0.35);
+  animation: da-pop-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.vd-recap button.vd-recap-arrow,
+.vd-recap button.vd-recap-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--red);
+  font-family: var(--da-title);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  transition: background 0.2s ease, scale 0.2s ease;
+}
+
+.vd-recap button.vd-recap-arrow:hover,
+.vd-recap button.vd-recap-close:hover {
+  background: var(--gold);
+  scale: 1.08;
+}
+
+.vd-recap button.vd-recap-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 22px;
+}
+
+.vd-recap-title {
+  margin: 6px 0 0;
+  font-family: var(--da-title);
+  font-size: 22px;
+  color: var(--cream);
+  text-align: center;
+}
+
+.vd-recap-count {
+  margin: 0;
+  font-family: "black", sans-serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--gold);
+}
+
+/* 下面一排小圓點：目前這張是金色、比較大 */
+.vd-recap-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: min(92vw, 760px);
+  padding: 8px 4px 10px;
+}
+
+.vd-recap-strip button {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: background 0.2s ease, scale 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.vd-recap-strip button:hover {
+  opacity: 1;
+  scale: 1.2;
+}
+
+.vd-recap-strip button.is-active {
+  opacity: 1;
+  background: var(--gold);
+  border-color: var(--gold);
+  scale: 1.35;
+}
+
+.vd-recap-strip button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .vd-recap-stage { gap: 8px; }
+  .vd-recap button.vd-recap-arrow { width: 40px; height: 40px; font-size: 24px; }
+  .vd-recap-photo img { max-width: calc(100vw - 112px); }
+}

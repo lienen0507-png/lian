@@ -151,3 +151,10 @@ html.lang-zh .nav-tab {
 html.lang-zh .nav-tab.tab-yellow {
   text-shadow: 0 2px 0 rgba(60, 20, 10, 0.2);         /* 黃色分頁的紅字也用一樣的深色陰影 */
 }
+
+/* 活動照片郵票：中文的「活動 / 照片」放大一點 */
+html.lang-zh .vd-stamp-big {
+  font-size: 26px;
+  line-height: 1.12;
+  letter-spacing: 2px;
+}

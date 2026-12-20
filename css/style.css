@@ -4396,12 +4396,23 @@ body.flashlight-on .star-cursor {
 /* 6. 高帽 */
 .cx-hat { width: 200px; }
 .cx-hat-text {
-  top: 74px;
+  top: 77px;
+  bottom: auto;
+  height: 28px;
+  font-size: 12px;            /* 字要整個待在紅色帽帶裡，不能超出去 */
+  letter-spacing: 1px;
+  color: var(--cream);
+  white-space: nowrap;
+}
+/* 帽身上的小字：系學會 */
+.cx-hat-top {
+  top: 30px;
   bottom: auto;
   height: 34px;
-  font-size: 20px;
-  letter-spacing: 1.5px;
-  color: var(--cream);
+  font-family: var(--cx-script);
+  font-size: 22px;
+  color: var(--gold);
+  white-space: nowrap;
 }
 
 /* 裝飾：綠色爆炸星星 */
