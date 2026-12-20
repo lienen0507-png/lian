@@ -120,6 +120,8 @@ window.LIAN_ZH = {
   "Let's create something together!": "一起來創作點什麼吧！",
   "© 2026 Lian · Made with imagination.": "© 2026 Lian · 用想像力做成的。",
   "Find me on LinkedIn": "在 LinkedIn 找到我",
+  "Our student association on Instagram": "我們系學會的 Instagram",
+  "Student Assn.": "系學會",
   "Click to copy my email": "點一下複製我的 Email",
   "Copied! ✦": "已複製！✦",
   "Oops! ✦": "複製失敗 ✦",
@@ -288,6 +290,12 @@ window.LIAN_ZH = {
   "Christmas Uniform Party — Key visual": "聖誕制服派對 — 主視覺",
   "Christmas Uniform Party — Social media post": "聖誕制服派對 — 社群貼文",
   "Christmas Uniform Party — Lettering": "聖誕制服派對 — 標準字",
+  "Event Recap": "活動回顧",
+  "Event": "活動",
+  "Photos": "照片",
+  "Event photos": "活動照片",
+  "Merry Uniformas · Event Recap": "Merry Uniformas · 活動回顧",
+  "Black Hole Wonderland · Event Recap": "黑洞奇藝點 · 活動回顧",
 
   // ---------- Pixel Games ----------
   "a story that rewrites reality": "一個會改寫現實的故事",

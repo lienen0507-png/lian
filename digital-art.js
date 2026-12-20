@@ -1035,6 +1035,94 @@
 
 
 // =============================================
+// 8b. 視覺設計頁的「活動照片」郵票也可以拖著移動
+//    - 從說明牌旁邊的位置往外拖（--dx / --dy），不會拖出這一頁
+//    - 只是點一下（沒拖）就打開相簿
+//    - 編輯模式（網址加 ?edit）：拖完右下角會顯示數字，按 Copy 貼回 HTML 按鈕的 style 就固定了
+// =============================================
+(() => {
+  const editMode = new URLSearchParams(location.search).has("edit");
+
+  document.querySelectorAll(".vd-recap-btn").forEach((item) => {
+    const page = item.closest("section");
+    if (!page) return;
+    let pointerId = null, startX = 0, startY = 0, baseX = 0, baseY = 0;
+    let minX = 0, maxX = 0, minY = 0, maxY = 0, moved = false, justDragged = false;
+    let panel = null;
+
+    const num = (name) => parseFloat(item.style.getPropertyValue(name)) || 0;
+
+    function showValues() {
+      if (!editMode) return;
+      const text = `--dx: ${num("--dx").toFixed(0)}px; --dy: ${num("--dy").toFixed(0)}px;`;
+      if (!panel) {
+        panel = document.createElement("div");
+        panel.className = "vd-edit-panel";
+        panel.innerHTML = "<span></span><button type=\"button\">Copy</button>";
+        panel.querySelector("button").addEventListener("click", () => {
+          navigator.clipboard && navigator.clipboard.writeText(panel.querySelector("span").textContent);
+          panel.querySelector("button").textContent = "Copied!";
+          setTimeout(() => (panel.querySelector("button").textContent = "Copy"), 1200);
+        });
+        document.body.appendChild(panel);
+      }
+      panel.querySelector("span").textContent = text;
+    }
+
+    item.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      if (window.matchMedia("(max-width: 900px)").matches) return;   // 手機上不拖
+      pointerId = event.pointerId;
+      item.setPointerCapture(pointerId);
+      startX = event.clientX;
+      startY = event.clientY;
+      baseX = num("--dx");
+      baseY = num("--dy");
+      // 可以拖的範圍：郵票整張都要留在這一頁裡
+      const r = item.getBoundingClientRect(), s = page.getBoundingClientRect();
+      const m = 14;   // 留一點邊，郵票轉回斜的時候也不會超出去
+      minX = baseX + (s.left - r.left) + m;
+      maxX = baseX + (s.right - r.right) - m;
+      minY = baseY + (s.top - r.top) + m;
+      maxY = baseY + (s.bottom - r.bottom) - m;
+      moved = false;
+    });
+
+    item.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== pointerId) return;
+      const dx = event.clientX - startX, dy = event.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      moved = true;
+      item.classList.add("is-grabbed");
+      item.style.setProperty("--dx", Math.max(minX, Math.min(maxX, baseX + dx)) + "px");
+      item.style.setProperty("--dy", Math.max(minY, Math.min(maxY, baseY + dy)) + "px");
+      showValues();
+    });
+
+    function release(event) {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      item.classList.remove("is-grabbed");
+      if (moved) justDragged = true;
+    }
+    item.addEventListener("pointerup", release);
+    item.addEventListener("pointercancel", release);
+
+    // 拖完放開時不要打開相簿
+    item.addEventListener("click", (event) => {
+      if (justDragged) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        justDragged = false;
+      }
+    }, true);
+
+    if (editMode) showValues();
+  });
+})();
+
+
+// =============================================
 // 9. Pixel Games：主線故事的書
 //    - 上面的書籤直接跳章節，下面 Prev / Next 翻頁（有翻頁聲）
 //    - 翻到的那一頁，文字會一個字一個字冒出來（有打字機聲）
@@ -1647,5 +1735,113 @@
 
     // 先把大圖都載下來，換張比較快
     window.addEventListener("load", () => thumbs.forEach((t) => { new Image().src = t.dataset.src; }));
+  });
+})();
+
+
+
+// =============================================
+// 12. 視覺設計頁：活動回顧相簿
+// - 每個活動的說明牌上有一顆「📷 Event Recap」小票
+// - 按鈕上寫 data-recap（檔名開頭）和 data-count（幾張），
+//   照片放在 images/visual-design/recap/，例如 uniform-01.jpg、uniform-01-thumb.jpg
+// - 打開後：大照片＋下面一排小圓點，左右箭頭 / 鍵盤 ← → 換照片，Esc 或點旁邊關掉
+// =============================================
+(() => {
+  const buttons = document.querySelectorAll(".vd-recap-btn");
+  if (!buttons.length) return;
+
+  const DIR = "./images/visual-design/recap/";
+  const pad = (n) => String(n).padStart(2, "0");
+
+  // 相簿視窗（整頁共用一個）
+  const box = document.createElement("div");
+  box.className = "vd-recap";
+  box.hidden = true;
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.innerHTML = `
+    <button class="vd-recap-close" type="button" aria-label="Close">✕</button>
+    <div class="vd-recap-stage">
+      <button class="vd-recap-arrow vd-recap-prev" type="button" aria-label="Previous">‹</button>
+      <figure class="vd-recap-photo">
+        <img alt="">
+      </figure>
+      <button class="vd-recap-arrow vd-recap-next" type="button" aria-label="Next">›</button>
+    </div>
+    <p class="vd-recap-title"></p>
+    <p class="vd-recap-count"></p>
+    <div class="vd-recap-strip"></div>
+  `;
+  document.body.appendChild(box);
+
+  const photo = box.querySelector(".vd-recap-photo img");
+  const title = box.querySelector(".vd-recap-title");
+  const count = box.querySelector(".vd-recap-count");
+  const strip = box.querySelector(".vd-recap-strip");
+  let srcs = [];
+  let index = 0;
+  let lastFocus = null;
+
+  function show(i, sound) {
+    index = (i + srcs.length) % srcs.length;
+    photo.src = srcs[index].full;
+    photo.alt = `${title.textContent} — ${index + 1}`;
+    count.textContent = `${index + 1} / ${srcs.length}`;
+    strip.querySelectorAll("button").forEach((b, n) => b.classList.toggle("is-active", n === index));
+    const active = strip.children[index];
+    if (active) active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    // 重新播一次換頁的小動畫
+    photo.style.animation = "none";
+    void photo.offsetWidth;
+    photo.style.animation = "";
+    if (sound) window.dispatchEvent(new CustomEvent("lian:sfx", { detail: "swipe" }));
+  }
+
+  function open(btn) {
+    const name = btn.dataset.recap;
+    const total = parseInt(btn.dataset.count, 10) || 0;
+    if (!name || !total) return;
+    srcs = Array.from({ length: total }, (_, n) => ({
+      full: `${DIR}${name}-${pad(n + 1)}.jpg`,
+      thumb: `${DIR}${name}-${pad(n + 1)}-thumb.jpg`
+    }));
+    title.textContent = btn.dataset.title || "";
+    strip.innerHTML = "";
+    srcs.forEach((s, n) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", `View ${n + 1}`);
+      b.addEventListener("click", () => show(n, true));
+      strip.appendChild(b);
+    });
+    lastFocus = document.activeElement;
+    box.hidden = false;
+    document.body.classList.add("da-lb-open");   // 開著的時候不要卡頁
+    document.body.style.overflow = "hidden";
+    show(0, false);
+    box.querySelector(".vd-recap-close").focus();
+    window.dispatchEvent(new CustomEvent("lian:pageturn"));   // 翻開相簿的紙聲
+  }
+
+  function close() {
+    box.hidden = true;
+    document.body.classList.remove("da-lb-open");
+    document.body.style.overflow = "";
+    if (lastFocus) lastFocus.focus();
+  }
+
+  buttons.forEach((btn) => btn.addEventListener("click", () => open(btn)));
+  box.querySelector(".vd-recap-close").addEventListener("click", close);
+  box.querySelector(".vd-recap-prev").addEventListener("click", () => show(index - 1, true));
+  box.querySelector(".vd-recap-next").addEventListener("click", () => show(index + 1, true));
+  box.addEventListener("click", (event) => {
+    if (event.target === box || event.target.classList.contains("vd-recap-stage")) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (box.hidden) return;
+    if (event.key === "Escape") close();
+    if (event.key === "ArrowLeft") show(index - 1, true);
+    if (event.key === "ArrowRight") show(index + 1, true);
   });
 })();
