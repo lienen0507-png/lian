@@ -563,8 +563,8 @@
 
       // 告訴 CSS 目前在哪一區（例如在紅色第一格時，文字要換成奶黃色）
       dotNav.dataset.section = sections[activeIndex].el.id;
-      // 背景是淺色（作品收藏、其他場次）→ 點和字用深色；其他深色背景 → 奶黃色
-      dotNav.dataset.tone = sections[activeIndex].el.matches(".da-collection, .da-more") ? "light" : "dark";
+      // 背景是淺色（其他場次）→ 點和字用深色；其他深色背景（包括壓暗的作品收藏）→ 奶黃色
+      dotNav.dataset.tone = sections[activeIndex].el.matches(".da-more") ? "light" : "dark";
 
 
       dots.forEach((dot, index) => {
