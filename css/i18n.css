@@ -158,3 +158,9 @@ html.lang-zh .vd-stamp-big {
   line-height: 1.12;
   letter-spacing: 2px;
 }
+
+/* 氣球上的「嗨嗨!」：大標題字型沒有「嗨」，整個改用特粗黑體 */
+html.lang-zh .cx-balloon-text {
+  font-family: "Noto Sans TC", sans-serif !important;
+  font-weight: 900;
+}

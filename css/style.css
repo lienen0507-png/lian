@@ -1231,7 +1231,11 @@ html.js-snap:has(body.home) {
 /* 標題上方小字、副標、引言改成奶黃色 */
 .hero .eyebrow {
   color: var(--hero-cream);
-  opacity: 0.85;
+  opacity: 0.9;
+  /* 放大一點，並往上移，跟大標題拉開距離 */
+  font-size: clamp(14px, 1.5vw, 18px);
+  letter-spacing: 6px;
+  margin: -34px 0 34px;
 }
 
 .hero .hero-subtitle {
